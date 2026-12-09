@@ -20,11 +20,13 @@ import QuestionCard from '../../components/QuestionCard';
 import PrimaryButton from '../../components/PrimaryButton';
 import { colors } from '../../styles';
 import { confirmAction } from '../../utils/dialog';
+import { notifyQuizFinished, requestQuizNotificationPermission } from '../../utils/quizFeedback';
+import { captureTestLocation, requestLocationPermission } from '../../utils/location';
 
 export default function QuizScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ category?: string }>();
-  const { addResult, userName } = useQuiz();
+  const { addResult, userName, setTestLocation } = useQuiz();
 
   const [questions, setQuestions] = useState<Question[]>([]);
   const [categories, setCategories] = useState<CategoryItem[]>([]);
@@ -33,6 +35,28 @@ export default function QuizScreen() {
   const [validationWarning, setValidationWarning] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isLoadingQuestions, setIsLoadingQuestions] = useState<boolean>(true);
+  const [allowNotification, setAllowNotification] = useState<boolean>(false);
+
+  // Setiap kali tes dimulai, minta izin GPS lalu notifikasi secara berurutan.
+  useEffect(() => {
+    let isActive = true;
+    setTestLocation(null);
+
+    (async () => {
+      if (await requestLocationPermission()) {
+        captureTestLocation()
+          .then((location) => isActive && setTestLocation(location))
+          .catch((error) => console.warn('Gagal mengambil lokasi tes:', error));
+      }
+
+      const isNotificationGranted = await requestQuizNotificationPermission();
+      if (isActive) setAllowNotification(isNotificationGranted);
+    })().catch((error) => console.warn('Gagal meminta izin tes:', error));
+
+    return () => {
+      isActive = false;
+    };
+  }, [setTestLocation]);
 
   useEffect(() => {
     let isActive = true;
@@ -160,6 +184,7 @@ export default function QuizScreen() {
     };
 
     await addResult(resultData);
+    notifyQuizFinished(resultData, allowNotification);
 
     router.replace({
       pathname: '/result',
