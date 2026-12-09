@@ -66,6 +66,13 @@ export default function AppLayout() {
             headerBackTitle: 'Riwayat',
           }}
         />
+        <Stack.Screen
+          name="settings"
+          options={{
+            title: 'Pengaturan',
+            headerBackTitle: 'Beranda',
+          }}
+        />
       </Stack>
     </QuizProvider>
   );

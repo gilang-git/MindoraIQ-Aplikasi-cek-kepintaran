@@ -19,6 +19,14 @@ export interface QuizResult {
   evaluation?: string;
 }
 
+export interface TestLocation {
+  latitude: number;
+  longitude: number;
+  accuracy: number | null;
+  address: string | null;
+  capturedAt: string;
+}
+
 export interface CategoryItem {
   id: string;
   name: string;

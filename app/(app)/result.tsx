@@ -15,7 +15,7 @@ import { colors } from '../../styles';
 export default function ResultScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
-  const { getResultById, history } = useQuiz();
+  const { getResultById, history, testLocation } = useQuiz();
 
   const result = useMemo(() => {
     if (params.id) {
@@ -103,6 +103,16 @@ export default function ResultScreen() {
           <Text style={styles.metaLabel}>ID Sesi: {result.id}</Text>
           <Text style={styles.metaDate}>{result.date}</Text>
         </View>
+
+        {testLocation && (
+          <View style={styles.locationRow}>
+            <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
+            <Text style={styles.locationText}>
+              Lokasi tes: {testLocation.address ??
+                `${testLocation.latitude.toFixed(5)}, ${testLocation.longitude.toFixed(5)}`}
+            </Text>
+          </View>
+        )}
       </View>
 
       <View style={styles.actionGroup}>
@@ -279,6 +289,17 @@ const styles = StyleSheet.create({
   metaDate: {
     fontSize: 12,
     color: colors.textMuted,
+  },
+  locationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 10,
+  },
+  locationText: {
+    flex: 1,
+    fontSize: 12,
+    color: colors.textSecondary,
   },
   actionGroup: {
     gap: 10,

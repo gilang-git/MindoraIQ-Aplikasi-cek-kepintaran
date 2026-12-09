@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { QuizResult } from '../types/quiz';
+import { QuizResult, TestLocation } from '../types/quiz';
 import { supabase } from '../lib/supabase';
 import { useAuth } from './AuthContext';
 
@@ -13,6 +13,8 @@ interface QuizContextType {
   setUserName: (name: string) => void;
   isLoading: boolean;
   isSyncing: boolean;
+  testLocation: TestLocation | null;
+  setTestLocation: (location: TestLocation | null) => void;
 }
 
 const QuizContext = createContext<QuizContextType | undefined>(undefined);
@@ -51,6 +53,7 @@ export const QuizProvider = ({ children }: { children: ReactNode }) => {
   const [userName, setUserNameState] = useState<string>('Gilang');
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
+  const [testLocation, setTestLocation] = useState<TestLocation | null>(null);
 
   const cacheKey = user ? `${STORAGE_KEY_PREFIX}_${user.id}` : STORAGE_KEY_PREFIX;
 
@@ -185,6 +188,8 @@ export const QuizProvider = ({ children }: { children: ReactNode }) => {
         setUserName,
         isLoading,
         isSyncing,
+        testLocation,
+        setTestLocation,
       }}
     >
       {children}

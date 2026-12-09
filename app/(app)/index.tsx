@@ -92,6 +92,9 @@ export default function HomeScreen() {
               <Text style={styles.brandTitle}>MindoraIQ</Text>
               <Text style={styles.brandSubtitle}>Praktikum Pemrograman Mobile</Text>
             </View>
+            <Pressable style={styles.settingsBtn} onPress={() => router.push('/settings')}>
+              <Ionicons name="settings-outline" size={18} color={colors.textSecondary} />
+            </Pressable>
             <Pressable style={styles.signOutBtn} onPress={handleSignOut}>
               <Ionicons name="log-out-outline" size={16} color={colors.danger} />
               <Text style={styles.signOutBtnText}>Keluar</Text>
@@ -270,6 +273,15 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.textSecondary,
     marginTop: 2,
+  },
+  settingsBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: colors.surfaceAlt,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 8,
   },
   signOutBtn: {
     flexDirection: 'row',
