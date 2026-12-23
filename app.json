@@ -46,6 +46,13 @@
         {
           "locationWhenInUsePermission": "Izinkan $(PRODUCT_NAME) mengakses lokasi untuk mencatat lokasi tes."
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#2563EB",
+          "defaultChannel": "default"
+        }
       ]
     ],
     "experiments": {

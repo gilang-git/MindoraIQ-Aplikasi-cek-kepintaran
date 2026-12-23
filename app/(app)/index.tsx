@@ -173,6 +173,13 @@ export default function HomeScreen() {
             onPress={() => router.push('/history')}
             style={styles.secondaryAction}
           />
+          <PrimaryButton
+            title="Notifikasi & Pengingat"
+            icon="notifications-outline"
+            variant="outline"
+            onPress={() => router.push('/local')}
+            style={styles.secondaryAction}
+          />
         </View>
 
         <View style={styles.sectionWrap}>

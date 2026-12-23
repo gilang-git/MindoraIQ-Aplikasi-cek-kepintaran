@@ -25,7 +25,7 @@ export default function HistoryDetailScreen() {
         <Ionicons name="document-text-outline" size={44} color={colors.textMuted} />
         <Text style={styles.notFoundTitle}>Detail Tidak Ditemukan</Text>
         <Text style={styles.notFoundDesc}>
-          Data pengerjaan dengan ID "{id}" tidak ditemukan dalam sesi saat ini.
+          Data pengerjaan dengan ID &quot;{id}&quot; tidak ditemukan dalam sesi saat ini.
         </Text>
         <PrimaryButton
           title="Kembali ke Riwayat"

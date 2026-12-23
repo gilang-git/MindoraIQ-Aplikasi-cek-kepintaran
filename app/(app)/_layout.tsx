@@ -73,6 +73,20 @@ export default function AppLayout() {
             headerBackTitle: 'Beranda',
           }}
         />
+        <Stack.Screen
+          name="local"
+          options={{
+            title: 'Notifikasi Lokal',
+            headerBackTitle: 'Kembali',
+          }}
+        />
+        <Stack.Screen
+          name="push"
+          options={{
+            title: 'Token Push',
+            headerBackTitle: 'Kembali',
+          }}
+        />
       </Stack>
     </QuizProvider>
   );

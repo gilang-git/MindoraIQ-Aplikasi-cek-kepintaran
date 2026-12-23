@@ -64,6 +64,7 @@ export async function notifyQuizFinished(result: QuizResult, showNotification: b
       content: {
         title: 'Tes Selesai!',
         body: `${result.category}: skor ${result.percentage}% (${result.correctAnswers}/${result.totalQuestions} benar).`,
+        data: { screen: '/result', id: result.id },
       },
       trigger: isChannelReady ? { channelId: CHANNEL_ID } : null,
     });
