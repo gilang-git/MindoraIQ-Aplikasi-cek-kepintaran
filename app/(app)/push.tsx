@@ -135,7 +135,7 @@ export default function PushTokenScreen() {
             <Ionicons name="send-outline" size={20} color={colors.primary} />
           </View>
           <View style={styles.heroText}>
-            <Text style={styles.heroTitle}>Push Notification Lab</Text>
+            <Text style={styles.heroTitle}>Notifikasi Push Jarak Jauh</Text>
             <Text style={styles.heroDesc}>
               Validasi perangkat, minta izin, ambil ExponentPushToken, lalu uji kirim dari cloud.
             </Text>
@@ -207,7 +207,7 @@ export default function PushTokenScreen() {
         <Text style={styles.metaText}>Project ID: {projectId ?? 'Tidak ditemukan'}</Text>
       </View>
 
-      <Text style={styles.sectionLabel}>ExponentPushToken</Text>
+      <Text style={styles.sectionLabel}>Token Perangkat</Text>
       <View style={styles.card}>
         <View style={styles.tokenBox}>
           <Text style={[styles.tokenText, { fontFamily: monoFont }]} selectable>

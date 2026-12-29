@@ -81,6 +81,22 @@ export default function AppLayout() {
           }}
         />
         <Stack.Screen
+          name="notifikasi/instan"
+          options={{ title: 'Instan & Tertunda', headerBackTitle: 'Notifikasi' }}
+        />
+        <Stack.Screen
+          name="notifikasi/alarm-harian"
+          options={{ title: 'Alarm Harian', headerBackTitle: 'Notifikasi' }}
+        />
+        <Stack.Screen
+          name="notifikasi/misi"
+          options={{ title: 'Misi Belajar', headerBackTitle: 'Notifikasi' }}
+        />
+        <Stack.Screen
+          name="notifikasi/daftar"
+          options={{ title: 'Notifikasi Terjadwal', headerBackTitle: 'Notifikasi' }}
+        />
+        <Stack.Screen
           name="push"
           options={{
             title: 'Token Push',
