@@ -10,6 +10,10 @@ const ALLOWED_ROUTES = new Set([
   '/history',
   '/settings',
   '/local',
+  '/notifikasi/instan',
+  '/notifikasi/alarm-harian',
+  '/notifikasi/misi',
+  '/notifikasi/daftar',
   '/push',
 ]);
 

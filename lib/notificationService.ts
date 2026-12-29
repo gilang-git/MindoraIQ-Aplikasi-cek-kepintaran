@@ -192,7 +192,7 @@ export async function scheduleInstantNotification(): Promise<string> {
       title: 'MindoraIQ • Notifikasi Instan',
       body: 'Notifikasi lokal langsung tampil, bahkan tanpa koneksi internet.',
       sound: true,
-      data: { screen: '/local', type: 'instant' },
+      data: { screen: '/notifikasi/instan', type: 'instant' },
     },
     trigger: immediateTrigger(),
   });
@@ -214,13 +214,13 @@ export async function scheduleDelayedNotification(seconds = 5): Promise<string> 
       title: 'Pengingat Tertunda MindoraIQ',
       body: `Notifikasi ini dijadwalkan ${seconds} detik dari sekarang.`,
       sound: true,
-      data: { screen: '/local', type: 'delayed', seconds },
+      data: { screen: '/notifikasi/instan', type: 'delayed', seconds },
     },
     trigger: withChannel(trigger),
   });
 }
 
-// CODELAB 1: alarm harian berulang pada jam tertentu.
+// Alarm harian berulang pada jam tertentu.
 // Catatan SDK 58: DailyTriggerInput sudah otomatis berulang setiap hari,
 // sehingga properti `repeats` tidak diperlukan (dan tidak ada di tipenya).
 export async function scheduleFiveSecondNotification(
@@ -241,7 +241,7 @@ export async function scheduleFiveSecondNotification(
       title: 'Lunchtime Operative! 🍲',
       body: 'Your favorite Level 5 Seblak spot is open. Order now before it sells out!',
       sound: true,
-      data: { promoCode: 'EATGOOD99', screen: '/local', type: 'daily-lunch' },
+      data: { promoCode: 'EATGOOD99', screen: '/notifikasi/alarm-harian', type: 'daily-lunch' },
     },
     trigger: withChannel(trigger),
   });
@@ -265,13 +265,13 @@ export async function scheduleDailyStudyReminder(
       title: 'Waktunya Latihan Kognitif Harian 🧠',
       body: 'Luangkan 10 menit untuk menjaga ketajaman logika Anda di MindoraIQ.',
       sound: true,
-      data: { screen: '/category', type: 'daily-study' },
+      data: { screen: '/notifikasi/alarm-harian', type: 'daily-study' },
     },
     trigger: withChannel(trigger),
   });
 }
 
-// CODELAB 2: menyimpan notificationId agar bisa dibatalkan secara spesifik.
+// Menyimpan notificationId agar bisa dibatalkan secara spesifik.
 export async function getActiveReminderId(): Promise<string | null> {
   if (activeReminderId) return activeReminderId;
 
@@ -308,7 +308,7 @@ export async function startMissionWithReminder(seconds = 1800): Promise<string> 
       title: 'Tactical HQ Alert',
       body: 'Operative! Segera selesaikan misi belajarmu sebelum waktu habis!',
       sound: true,
-      data: { screen: '/local', type: 'mission' },
+      data: { screen: '/notifikasi/misi', type: 'mission' },
     },
     trigger: withChannel(trigger),
   });
@@ -365,7 +365,7 @@ export async function getScheduledNotifications(): Promise<Notifications.Notific
   }
 }
 
-// CODELAB 3: perutean payload notifikasi ke layar yang sesuai.
+// Perutean payload notifikasi ke layar yang sesuai.
 export function routeToMissionScreen(payload: NotificationPayload): string {
   const target = resolveMissionRoute(payload);
   console.log('Routing notification payload to:', target);
