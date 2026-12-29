@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   ScrollView,
+  useWindowDimensions,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -18,13 +19,16 @@ import {
 import ProgressBar from '../../components/ProgressBar';
 import QuestionCard from '../../components/QuestionCard';
 import PrimaryButton from '../../components/PrimaryButton';
-import { colors } from '../../styles';
+import { colors, globalStyles } from '../../styles';
 import { confirmAction } from '../../utils/dialog';
 import { notifyQuizFinished, requestQuizNotificationPermission } from '../../utils/quizFeedback';
 import { captureTestLocation, requestLocationPermission } from '../../utils/location';
 
 export default function QuizScreen() {
   const router = useRouter();
+  const { width, fontScale } = useWindowDimensions();
+  const scroll = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const compact = width < 420 || fontScale > 1.2;
   const params = useLocalSearchParams<{ category?: string }>();
   const { addResult, userName, setTestLocation } = useQuiz();
 
@@ -36,6 +40,10 @@ export default function QuizScreen() {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isLoadingQuestions, setIsLoadingQuestions] = useState<boolean>(true);
   const [allowNotification, setAllowNotification] = useState<boolean>(false);
+
+  useEffect(() => {
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [currentIndex, validationWarning]);
 
   // Setiap kali tes dimulai, minta izin GPS lalu notifikasi secara berurutan.
   useEffect(() => {
@@ -179,7 +187,7 @@ export default function QuizScreen() {
       correctAnswers: correctCount,
       percentage: scoreDetails.percentage,
       date: formatQuizDate(),
-      userName: userName || 'Gilang',
+      userName,
       evaluation: scoreDetails.evaluationMessage,
     };
 
@@ -194,9 +202,10 @@ export default function QuizScreen() {
 
   return (
     <ScrollView
+      ref={scroll}
       style={styles.container}
       contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
+      showsVerticalScrollIndicator
     >
       <ProgressBar
         current={currentIndex + 1}
@@ -218,16 +227,16 @@ export default function QuizScreen() {
         questionNumber={currentIndex + 1}
       />
 
-      <View style={styles.bottomNav}>
+      <View style={[styles.bottomNav, compact && styles.stacked]}>
         {currentIndex > 0 ? (
           <PrimaryButton
             title="Sebelumnya"
             variant="outline"
             icon="arrow-back"
             onPress={handlePrevious}
-            style={styles.prevBtn}
+            style={compact ? undefined : styles.prevBtn}
           />
-        ) : <View style={{ flex: 1 }} />}
+        ) : null}
 
         {isLastQuestion ? (
           <PrimaryButton
@@ -236,14 +245,14 @@ export default function QuizScreen() {
             variant="secondary"
             onPress={handleFinishQuiz}
             disabled={isSubmitting}
-            style={styles.nextBtn}
+            style={compact ? undefined : styles.nextBtn}
           />
         ) : (
           <PrimaryButton
             title="Soal Berikutnya"
             icon="arrow-forward"
             onPress={handleNext}
-            style={styles.nextBtn}
+            style={compact ? undefined : styles.nextBtn}
           />
         )}
       </View>
@@ -256,10 +265,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  content: {
-    padding: 18,
-    paddingBottom: 40,
-  },
+  content: globalStyles.page,
   centerContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -288,6 +294,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '500',
   },
+  stacked: { flexDirection: 'column-reverse' },
   bottomNav: {
     flexDirection: 'row',
     gap: 10,
@@ -295,9 +302,8 @@ const styles = StyleSheet.create({
   },
   prevBtn: {
     flex: 1,
-    backgroundColor: colors.surfaceAlt,
   },
   nextBtn: {
-    flex: 2,
+    flex: 1,
   },
 });

@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
 import { router } from 'expo-router';
 import { Platform } from 'react-native';
 import { requestPermissionWithExplanation } from '../utils/permissions';
@@ -68,7 +69,7 @@ export async function ensureAndroidChannel(): Promise<boolean> {
   try {
     await Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNEL_ID, {
       name: 'MindoraIQ Notifications',
-      importance: Notifications.AndroidImportance.MAX,
+      importance: AndroidImportance.MAX,
       vibrationPattern: [0, 250, 250, 250],
       lightColor: '#2563EB',
       sound: 'default',
@@ -100,7 +101,7 @@ export async function getNotificationPermissionGranted(): Promise<boolean> {
     const permissions = await Notifications.getPermissionsAsync();
     return (
       permissions.granted ||
-      permissions.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL
+      permissions.ios?.status === IosAuthorizationStatus.PROVISIONAL
     );
   } catch (error) {
     console.warn('Gagal membaca status izin notifikasi:', error);

@@ -37,6 +37,8 @@ export default function QuestionCard({
           return (
             <Pressable
               key={`opt-${idx}`}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: isSelected }}
               onPress={() => onSelectOption(idx)}
               style={({ pressed }) => [
                 styles.optionRow,
@@ -90,17 +92,19 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.borderStrong,
+    borderColor: colors.border,
     padding: 18,
   },
   topMeta: {
+    flexWrap: 'wrap',
+    gap: 8,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 12,
   },
   numBadge: {
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: colors.primarySoft,
     borderWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: 10,
@@ -117,8 +121,8 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   questionText: {
-    fontSize: 16,
-    lineHeight: 24,
+    fontSize: 19,
+    lineHeight: 28,
     fontWeight: '600',
     color: colors.textPrimary,
     marginBottom: 18,
@@ -139,7 +143,7 @@ const styles = StyleSheet.create({
   },
   optionRowActive: {
     backgroundColor: colors.primarySoft,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.primaryLight,
   },
   optionRowPressed: {
@@ -174,8 +178,8 @@ const styles = StyleSheet.create({
   },
   optionLabel: {
     flex: 1,
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 16,
+    lineHeight: 23,
     color: colors.textSecondary,
   },
   optionLabelActive: {

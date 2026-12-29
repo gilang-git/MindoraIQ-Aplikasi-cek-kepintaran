@@ -10,7 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useQuiz } from '../../../context/QuizContext';
 import { calculateScore, MINDORAIQ_DISCLAIMER } from '../../../utils/scoring';
 import PrimaryButton from '../../../components/PrimaryButton';
-import { colors } from '../../../styles';
+import { colors, globalStyles } from '../../../styles';
 
 export default function HistoryDetailScreen() {
   const router = useRouter();
@@ -42,7 +42,7 @@ export default function HistoryDetailScreen() {
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
+      showsVerticalScrollIndicator
     >
       <View style={styles.mainCard}>
         <View style={styles.cardTopBar}>
@@ -52,7 +52,7 @@ export default function HistoryDetailScreen() {
 
         <Text style={styles.categoryName}>{result.category}</Text>
         <Text style={styles.userParticipant}>
-          Peserta: <Text style={styles.userNameHighlight}>{result.userName || 'Gilang'}</Text>
+          Peserta: <Text style={styles.userNameHighlight}>{result.userName || 'Peserta'}</Text>
         </Text>
 
         <View style={styles.scoreRow}>
@@ -140,10 +140,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  content: {
-    padding: 18,
-    paddingBottom: 40,
-  },
+  content: globalStyles.page,
   centerContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -165,14 +162,12 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   mainCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
+    ...globalStyles.card,
     marginBottom: 14,
   },
   cardTopBar: {
+    flexWrap: 'wrap',
+    gap: 6,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -262,10 +257,10 @@ const styles = StyleSheet.create({
   },
   statDetailCard: {
     backgroundColor: colors.surface,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: colors.borderStrong,
+    borderColor: colors.border,
     marginBottom: 16,
   },
   sectionHeader: {
@@ -278,6 +273,8 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   statRowItem: {
+    flexWrap: 'wrap',
+    gap: 6,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',

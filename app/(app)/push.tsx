@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import * as Device from 'expo-device';
 import PrimaryButton from '../../components/PrimaryButton';
-import { colors } from '../../styles';
+import { colors, globalStyles } from '../../styles';
 import { showMessage } from '../../utils/dialog';
 import {
   getCachedPushToken,
@@ -127,7 +127,7 @@ export default function PushTokenScreen() {
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
+      showsVerticalScrollIndicator
     >
       <View style={styles.heroCard}>
         <View style={styles.heroRow}>
@@ -135,9 +135,9 @@ export default function PushTokenScreen() {
             <Ionicons name="send-outline" size={20} color={colors.primary} />
           </View>
           <View style={styles.heroText}>
-            <Text style={styles.heroTitle}>Push Notification Lab</Text>
+            <Text style={styles.heroTitle}>Notifikasi jarak jauh</Text>
             <Text style={styles.heroDesc}>
-              Validasi perangkat, minta izin, ambil ExponentPushToken, lalu uji kirim dari cloud.
+              Izinkan notifikasi dan ambil token perangkat untuk menguji pengiriman.
             </Text>
           </View>
         </View>
@@ -301,16 +301,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  content: {
-    padding: 18,
-    paddingBottom: 40,
-  },
+  content: globalStyles.page,
   heroCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 16,
+    ...globalStyles.card,
     marginBottom: 14,
   },
   heroRow: {
@@ -329,14 +322,10 @@ const styles = StyleSheet.create({
   heroText: {
     flex: 1,
   },
-  heroTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
+  heroTitle: globalStyles.heading,
   heroDesc: {
-    fontSize: 12,
-    lineHeight: 17,
+    fontSize: 14,
+    lineHeight: 20,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -359,6 +348,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
   },
   infoLabel: {
+    textAlign: 'center',
     fontSize: 10,
     fontWeight: '600',
     color: colors.textMuted,
@@ -403,11 +393,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   card: {
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 14,
+    ...globalStyles.card,
     marginBottom: 18,
   },
   cardButton: {

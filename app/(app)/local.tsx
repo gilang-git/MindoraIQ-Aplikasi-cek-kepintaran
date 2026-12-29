@@ -11,7 +11,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Notifications from 'expo-notifications';
 import PrimaryButton from '../../components/PrimaryButton';
-import { colors } from '../../styles';
+import { colors, globalStyles } from '../../styles';
 import { confirmAction, showMessage } from '../../utils/dialog';
 import {
   cancelSpecificReminder,
@@ -198,7 +198,7 @@ export default function LocalNotificationsScreen() {
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
+      showsVerticalScrollIndicator
     >
       <View style={styles.heroCard}>
         <View style={styles.heroRow}>
@@ -206,9 +206,9 @@ export default function LocalNotificationsScreen() {
             <Ionicons name="notifications-outline" size={20} color={colors.primary} />
           </View>
           <View style={styles.heroText}>
-            <Text style={styles.heroTitle}>Laboratorium Notifikasi Lokal</Text>
+            <Text style={styles.heroTitle}>Pengingat latihan</Text>
             <Text style={styles.heroDesc}>
-              Uji pemicu instan, tertunda, alarm harian, dan pembatalan notifikasi tertentu.
+              Kirim notifikasi uji atau jadwalkan pengingat harian.
             </Text>
           </View>
         </View>
@@ -243,7 +243,7 @@ export default function LocalNotificationsScreen() {
         )}
 
         <PrimaryButton
-          title="Kelola Token Push Jarak Jauh"
+          title="Kelola token push"
           icon="send-outline"
           variant="outline"
           onPress={() => router.push('/push')}
@@ -274,6 +274,14 @@ export default function LocalNotificationsScreen() {
           disabled={isBusy}
           style={styles.cardButton}
         />
+         <PrimaryButton
+          title="codelab notifikasi 5 detik"
+          icon="timer-outline"
+          variant="outline"
+          onPress={handleDelayed}
+          disabled={isBusy}
+          style={styles.cardButton}
+        />
         <Text style={styles.helperText}>
           trigger: null untuk instan, TIME_INTERVAL 5 detik untuk tertunda.
         </Text>
@@ -289,6 +297,14 @@ export default function LocalNotificationsScreen() {
         />
         <PrimaryButton
           title="Pengingat Belajar Harian 19:00"
+          icon="book-outline"
+          variant="outline"
+          onPress={handleDailyStudy}
+          disabled={isBusy}
+          style={styles.cardButton}
+        />
+        <PrimaryButton
+          title="codelab belajar 21.00"
           icon="book-outline"
           variant="outline"
           onPress={handleDailyStudy}
@@ -418,16 +434,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  content: {
-    padding: 18,
-    paddingBottom: 40,
-  },
+  content: globalStyles.page,
   heroCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 16,
+    ...globalStyles.card,
     marginBottom: 14,
   },
   heroRow: {
@@ -446,18 +455,16 @@ const styles = StyleSheet.create({
   heroText: {
     flex: 1,
   },
-  heroTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
+  heroTitle: globalStyles.heading,
   heroDesc: {
-    fontSize: 12,
-    lineHeight: 17,
+    fontSize: 14,
+    lineHeight: 20,
     color: colors.textSecondary,
     marginTop: 2,
   },
   permissionRow: {
+    flexWrap: 'wrap',
+    gap: 6,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -519,11 +526,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   card: {
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 14,
+    ...globalStyles.card,
     marginBottom: 18,
   },
   cardButton: {
@@ -584,6 +587,8 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   listHeaderRow: {
+    flexWrap: 'wrap',
+    gap: 6,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -593,8 +598,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   iconButton: {
-    width: 32,
-    height: 32,
+    width: 44,
+    height: 44,
     borderRadius: 8,
     backgroundColor: colors.primarySoft,
     justifyContent: 'center',
@@ -609,6 +614,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   emptyText: {
+    flex: 1,
     fontSize: 12,
     color: colors.textSecondary,
   },

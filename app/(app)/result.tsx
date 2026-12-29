@@ -4,16 +4,19 @@ import {
   Text,
   StyleSheet,
   ScrollView,
+  useWindowDimensions,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuiz } from '../../context/QuizContext';
 import { calculateScore, MINDORAIQ_DISCLAIMER } from '../../utils/scoring';
 import PrimaryButton from '../../components/PrimaryButton';
-import { colors } from '../../styles';
+import { colors, globalStyles } from '../../styles';
 
 export default function ResultScreen() {
   const router = useRouter();
+  const { width, fontScale } = useWindowDimensions();
+  const wide = width >= 840 && fontScale <= 1.3;
   const params = useLocalSearchParams<{ id?: string }>();
   const { getResultById, history, testLocation } = useQuiz();
 
@@ -45,93 +48,97 @@ export default function ResultScreen() {
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
+      contentContainerStyle={[styles.content, wide && styles.wide]}
+      showsVerticalScrollIndicator
     >
-      <View style={styles.scoreCard}>
-        <View style={styles.categoryBadge}>
-          <Text style={styles.categoryBadgeText}>{result.category}</Text>
-        </View>
-
-        <View style={styles.scoreRow}>
-          <View style={[styles.percentageCircle, { borderColor: scoreDetails.badgeColor }]}>
-            <Text style={[styles.percentageNumber, { color: colors.textPrimary }]}>
-              {result.percentage}%
-            </Text>
-            <Text style={styles.percentageSub}>Skor Akurasi</Text>
-          </View>
-        </View>
-
-        <View style={[styles.gradeTag, { backgroundColor: scoreDetails.badgeColor + '22' }]}>
-          <Text style={[styles.gradeTagText, { color: scoreDetails.badgeColor }]}>
-            Predikat: {scoreDetails.gradeLabel}
-          </Text>
-        </View>
-
-        <Text style={styles.evaluationParagraph}>{scoreDetails.evaluationMessage}</Text>
-      </View>
-
-      <View style={styles.detailCard}>
-        <Text style={styles.detailTitle}>Rincian Jawaban</Text>
-
-        <View style={styles.summaryGrid}>
-          <View style={styles.summaryCol}>
-            <Text style={[styles.summaryNum, { color: colors.success }]}>
-              {result.correctAnswers}
-            </Text>
-            <Text style={styles.summaryLabel}>Benar</Text>
+      <View style={wide && styles.columns}>
+        <View style={[styles.scoreCard, wide && styles.column]}>
+          <View style={styles.categoryBadge}>
+            <Text style={styles.categoryBadgeText}>{result.category}</Text>
           </View>
 
-          <View style={styles.summaryDivider} />
-
-          <View style={styles.summaryCol}>
-            <Text style={[styles.summaryNum, { color: colors.danger }]}>
-              {scoreDetails.incorrectAnswers}
-            </Text>
-            <Text style={styles.summaryLabel}>Salah</Text>
+          <View style={styles.scoreRow}>
+            <View style={[styles.percentageCircle, { borderColor: scoreDetails.badgeColor }]}>
+              <Text style={[styles.percentageNumber, { color: colors.textPrimary }]}>
+                {result.percentage}%
+              </Text>
+              <Text style={styles.percentageSub}>Skor Akurasi</Text>
+            </View>
           </View>
 
-          <View style={styles.summaryDivider} />
-
-          <View style={styles.summaryCol}>
-            <Text style={styles.summaryNum}>{result.totalQuestions}</Text>
-            <Text style={styles.summaryLabel}>Total Soal</Text>
-          </View>
-        </View>
-
-        <View style={styles.metaRow}>
-          <Text style={styles.metaLabel}>ID Sesi: {result.id}</Text>
-          <Text style={styles.metaDate}>{result.date}</Text>
-        </View>
-
-        {testLocation && (
-          <View style={styles.locationRow}>
-            <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
-            <Text style={styles.locationText}>
-              Lokasi tes: {testLocation.address ??
-                `${testLocation.latitude.toFixed(5)}, ${testLocation.longitude.toFixed(5)}`}
+          <View style={[styles.gradeTag, { backgroundColor: scoreDetails.badgeColor + '22' }]}>
+            <Text style={[styles.gradeTagText, { color: scoreDetails.badgeColor }]}>
+              Predikat: {scoreDetails.gradeLabel}
             </Text>
           </View>
-        )}
-      </View>
 
-      <View style={styles.actionGroup}>
-        <PrimaryButton
-          title="Ulangi Tes Kategori Ini"
-          icon="refresh"
-          onPress={() => router.replace('/category')}
-        />
-        <PrimaryButton
-          title="Lihat Daftar Riwayat"
-          icon="time-outline"
-          variant="outline"
-          onPress={() => router.push('/history')}
-        />
-        <PrimaryButton
-          title="Kembali ke Beranda"
-          variant="outline"
-          onPress={() => router.replace('/')}
-        />
+          <Text style={styles.evaluationParagraph}>{scoreDetails.evaluationMessage}</Text>
+        </View>
+
+        <View style={wide && styles.column}>
+          <View style={styles.detailCard}>
+            <Text style={styles.detailTitle}>Rincian Jawaban</Text>
+
+            <View style={styles.summaryGrid}>
+              <View style={styles.summaryCol}>
+                <Text style={[styles.summaryNum, { color: colors.success }]}>
+                  {result.correctAnswers}
+                </Text>
+                <Text style={styles.summaryLabel}>Benar</Text>
+              </View>
+
+              <View style={styles.summaryDivider} />
+
+              <View style={styles.summaryCol}>
+                <Text style={[styles.summaryNum, { color: colors.danger }]}>
+                  {scoreDetails.incorrectAnswers}
+                </Text>
+                <Text style={styles.summaryLabel}>Salah</Text>
+              </View>
+
+              <View style={styles.summaryDivider} />
+
+              <View style={styles.summaryCol}>
+                <Text style={styles.summaryNum}>{result.totalQuestions}</Text>
+                <Text style={styles.summaryLabel}>Total Soal</Text>
+              </View>
+            </View>
+
+            <View style={styles.metaRow}>
+              <Text style={styles.metaLabel}>ID Sesi: {result.id}</Text>
+              <Text style={styles.metaDate}>{result.date}</Text>
+            </View>
+
+            {testLocation && (
+              <View style={styles.locationRow}>
+                <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
+                <Text style={styles.locationText}>
+                  Lokasi tes: {testLocation.address ??
+                    `${testLocation.latitude.toFixed(5)}, ${testLocation.longitude.toFixed(5)}`}
+                </Text>
+              </View>
+            )}
+          </View>
+
+          <View style={styles.actionGroup}>
+            <PrimaryButton
+              title="Pilih latihan lagi"
+              icon="refresh"
+              onPress={() => router.replace('/category')}
+            />
+            <PrimaryButton
+              title="Lihat riwayat"
+              icon="time-outline"
+              variant="outline"
+              onPress={() => router.push('/history')}
+            />
+            <PrimaryButton
+              title="Kembali ke Beranda"
+              variant="outline"
+              onPress={() => router.replace('/')}
+            />
+          </View>
+        </View>
       </View>
 
       <View style={styles.disclaimerBox}>
@@ -147,10 +154,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  content: {
-    padding: 18,
-    paddingBottom: 40,
-  },
+  content: globalStyles.page,
+  wide: { maxWidth: 960 },
+  columns: { flexDirection: 'row', gap: 20 },
+  column: { flex: 1 },
   centerContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -171,11 +178,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   scoreCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
+    ...globalStyles.card,
+    justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 14,
   },
@@ -197,8 +201,9 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   percentageCircle: {
-    width: 120,
-    height: 120,
+    minWidth: 120,
+    minHeight: 120,
+    padding: 10,
     borderRadius: 60,
     borderWidth: 4,
     backgroundColor: colors.surfaceAlt,
@@ -226,17 +231,13 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   evaluationParagraph: {
-    fontSize: 13,
-    lineHeight: 19,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.textSecondary,
     textAlign: 'center',
   },
   detailCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
+    ...globalStyles.card,
     marginBottom: 16,
   },
   detailTitle: {
@@ -274,6 +275,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
   },
   metaRow: {
+    flexWrap: 'wrap',
+    gap: 6,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',

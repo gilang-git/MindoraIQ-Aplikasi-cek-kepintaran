@@ -34,7 +34,7 @@ export default function TimeWidget() {
         <Ionicons name="time-outline" size={16} color={colors.primaryLight} />
       </View>
       <View style={styles.infoCol}>
-        <Text style={styles.label}>Waktu Server (WIB)</Text>
+        <Text style={styles.label}>Waktu saat dimuat</Text>
         {loading || !timeData ? (
           <ActivityIndicator
             size="small"
@@ -43,7 +43,7 @@ export default function TimeWidget() {
           />
         ) : (
           <Text style={styles.value}>
-            {timeData.time} • {timeData.dayOfWeek}, {timeData.date}
+            {timeData.time} WIB · {timeData.date}
           </Text>
         )}
       </View>

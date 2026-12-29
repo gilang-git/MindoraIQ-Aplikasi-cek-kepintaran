@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import TestLocationCard from '../../components/TestLocationCard';
-import { colors } from '../../styles';
+import { colors, globalStyles } from '../../styles';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -19,9 +19,9 @@ export default function SettingsScreen() {
           <Ionicons name="notifications-outline" size={18} color={colors.primary} />
         </View>
         <View style={styles.menuText}>
-          <Text style={styles.menuTitle}>Notifikasi Lokal & Terjadwal</Text>
+          <Text style={styles.menuTitle}>Pengingat latihan</Text>
           <Text style={styles.menuDesc}>
-            Uji trigger instan, alarm harian, dan pembatalan pengingat misi.
+            Atur jadwal dan kelola notifikasi lokal.
           </Text>
         </View>
         <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
@@ -32,9 +32,9 @@ export default function SettingsScreen() {
           <Ionicons name="send-outline" size={18} color={colors.accent} />
         </View>
         <View style={styles.menuText}>
-          <Text style={styles.menuTitle}>Push Token & Pengujian Cloud</Text>
+          <Text style={styles.menuTitle}>Notifikasi jarak jauh</Text>
           <Text style={styles.menuDesc}>
-            Ambil ExponentPushToken, salin, dan uji notifikasi push jarak jauh.
+            Salin token dan uji pengiriman ke perangkat.
           </Text>
         </View>
         <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
@@ -48,9 +48,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  content: {
-    padding: 18,
-  },
+  content: globalStyles.page,
   sectionHeader: {
     fontSize: 12,
     fontWeight: '700',
@@ -81,13 +79,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   menuTitle: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '600',
     color: colors.textPrimary,
   },
   menuDesc: {
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 14,
+    lineHeight: 20,
     color: colors.textSecondary,
     marginTop: 1,
   },

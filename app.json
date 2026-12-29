@@ -15,6 +15,7 @@
       }
     },
     "android": {
+      "package": "com.gilang9.mindoraiq",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -53,7 +54,9 @@
           "color": "#2563EB",
           "defaultChannel": "default"
         }
-      ]
+      ],
+      "expo-secure-store",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,

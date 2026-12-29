@@ -39,7 +39,7 @@ export default function PrimaryButton({
     if (disabled) return colors.surfaceAlt;
     if (isOutline) return pressed ? colors.surfaceAlt : colors.surface;
     if (isDanger) return pressed ? '#DC2626' : colors.danger;
-    if (isSecondary) return pressed ? '#4F46E5' : colors.accent;
+    if (isSecondary) return pressed ? '#086155' : colors.accent;
     return pressed ? colors.primaryHover : colors.primary;
   };
 
@@ -53,12 +53,14 @@ export default function PrimaryButton({
 
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
       onPress={onPress}
       disabled={disabled}
       style={({ pressed }) => [
         styles.button,
         {
-          height,
+          minHeight: height,
           backgroundColor: getBackgroundColor(pressed),
           borderColor: isOutline ? colors.borderStrong : 'transparent',
           borderWidth: isOutline ? 1 : 0,
@@ -90,9 +92,11 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 18,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
   contentRow: {
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -101,7 +105,9 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   text: {
+    flexShrink: 1,
+    textAlign: 'center',
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '700',
   },
 });

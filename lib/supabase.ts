@@ -7,23 +7,25 @@ import { Platform } from 'react-native';
 // karena `window.localStorage` tidak tersedia di React Native.
 // expo-secure-store tidak didukung di platform web, sehingga Web Mode memakai
 // localStorage sebagai gantinya (sama seperti pola pada Codelab 1).
+const browserStorage = () => typeof window === 'undefined' ? undefined : window.localStorage;
+
 const ExpoSecureStoreAdapter = {
   getItem: (key: string) => {
     if (Platform.OS === 'web') {
-      return Promise.resolve(typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null);
+      return Promise.resolve(browserStorage()?.getItem(key) ?? null);
     }
     return SecureStore.getItemAsync(key);
   },
   setItem: (key: string, value: string) => {
     if (Platform.OS === 'web') {
-      if (typeof localStorage !== 'undefined') localStorage.setItem(key, value);
+      browserStorage()?.setItem(key, value);
       return Promise.resolve();
     }
     return SecureStore.setItemAsync(key, value);
   },
   removeItem: (key: string) => {
     if (Platform.OS === 'web') {
-      if (typeof localStorage !== 'undefined') localStorage.removeItem(key);
+      browserStorage()?.removeItem(key);
       return Promise.resolve();
     }
     return SecureStore.deleteItemAsync(key);

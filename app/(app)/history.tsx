@@ -13,7 +13,7 @@ import { useQuiz } from '../../context/QuizContext';
 import { QuizResult } from '../../types/quiz';
 import { calculateScore } from '../../utils/scoring';
 import PrimaryButton from '../../components/PrimaryButton';
-import { colors } from '../../styles';
+import { colors, globalStyles } from '../../styles';
 import { confirmAction } from '../../utils/dialog';
 
 export default function HistoryScreen() {
@@ -80,7 +80,7 @@ export default function HistoryScreen() {
         </View>
 
         <View style={styles.cardFooter}>
-          <Text style={styles.footerHint}>Lihat detail jawaban</Text>
+          <Text style={styles.footerHint}>Lihat hasil latihan</Text>
           <Ionicons name="chevron-forward" size={15} color={colors.primaryLight} />
         </View>
       </Pressable>
@@ -95,11 +95,11 @@ export default function HistoryScreen() {
           keyExtractor={(item) => item.id}
           renderItem={renderHistoryItem}
           contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
+          showsVerticalScrollIndicator
           ListHeaderComponent={
             <View style={styles.headerRow}>
-              <View>
-                <Text style={styles.title}>Riwayat Pengerjaan</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.title}>Riwayat latihan</Text>
                 <View style={styles.subtitleRow}>
                   <Text style={styles.subtitle}>
                     Tersimpan {history.length} sesi tes
@@ -112,7 +112,7 @@ export default function HistoryScreen() {
                   )}
                 </View>
               </View>
-              <Pressable style={styles.clearBtn} onPress={handleClearHistory}>
+              <Pressable accessibilityLabel="Hapus seluruh riwayat" accessibilityRole="button" style={styles.clearBtn} onPress={handleClearHistory}>
                 <Ionicons name="trash-outline" size={18} color={colors.danger} />
               </Pressable>
             </View>
@@ -144,10 +144,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  listContent: {
-    padding: 18,
-    paddingBottom: 40,
-  },
+  listContent: globalStyles.page,
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -165,9 +162,10 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   subtitleRow: {
+    flexWrap: 'wrap',
+    gap: 6,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
   },
   syncText: {
     fontSize: 11,
@@ -175,8 +173,8 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   clearBtn: {
-    width: 38,
-    height: 38,
+    width: 44,
+    height: 44,
     borderRadius: 10,
     backgroundColor: colors.dangerSoft,
     borderWidth: 1,
@@ -185,14 +183,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cardItem: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
+    ...globalStyles.card,
     marginBottom: 12,
   },
   cardHeaderRow: {
+    flexWrap: 'wrap',
+    gap: 6,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -275,7 +271,7 @@ const styles = StyleSheet.create({
   emptyIconCircle: {
     width: 68,
     height: 68,
-    borderRadius: 16,
+    borderRadius: 20,
     backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
     borderColor: colors.border,

@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { QuizResult } from '../types/quiz';
 import { requestPermissionWithExplanation } from './permissions';
 
@@ -27,7 +28,7 @@ export async function requestQuizNotificationPermission(): Promise<boolean> {
     try {
       await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
         name: 'Hasil Tes',
-        importance: Notifications.AndroidImportance.HIGH,
+        importance: AndroidImportance.HIGH,
       });
       isChannelReady = true;
     } catch (error) {

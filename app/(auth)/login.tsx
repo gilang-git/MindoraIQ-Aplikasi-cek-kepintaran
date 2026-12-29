@@ -4,7 +4,7 @@ import {
   Text,
   TextInput,
   StyleSheet,
-  ActivityIndicator,
+  useWindowDimensions,
   ScrollView,
   Pressable,
 } from 'react-native';
@@ -12,7 +12,8 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
-import { colors } from '../../styles';
+import { Brand, PuzzleArt } from '../../components/Brand';
+import { colors, globalStyles } from '../../styles';
 import { showMessage } from '../../utils/dialog';
 import PrimaryButton from '../../components/PrimaryButton';
 
@@ -78,100 +79,83 @@ export default function LoginScreen() {
     }
   };
 
+  const { width, fontScale } = useWindowDimensions();
+  const wide = width >= 850 && fontScale <= 1.35;
+  const [visible, setVisible] = useState(false);
+
   return (
-    <SafeAreaView style={styles.safeContainer}>
-      <ScrollView
-        contentContainerStyle={styles.scrollArea}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.headerArea}>
-          <View style={styles.logoMark}>
-            <Text style={styles.logoMarkText}>M</Text>
+    <SafeAreaView style={globalStyles.container}>
+      <ScrollView contentContainerStyle={[styles.page, wide && styles.widePage]}
+        keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+        <View style={[styles.panel, wide && styles.widePanel]}>
+          <View style={[styles.cover, wide && styles.wideCover]}>
+            <Brand inverse />
+            {wide ? (
+              <>
+                <View style={styles.art}><PuzzleArt size={280} /></View>
+                <Text style={styles.slogan}>Latih pikiran,{'\n'}<Text style={styles.mint}>temukan pola.</Text></Text>
+                <Text style={styles.copy}>Asah logika, angka, bahasa, dan penalaran visual dalam satu tempat.</Text>
+              </>
+            ) : (
+              <View style={styles.compactIntro}>
+                <Text style={styles.mobileSlogan}>Latih pikiran,{'\n'}<Text style={styles.mint}>temukan pola.</Text></Text>
+                {width >= 340 && fontScale < 1.4 && <PuzzleArt size={98} />}
+              </View>
+            )}
           </View>
-          <Text style={styles.brandTitle}>MindoraIQ</Text>
-          <Text style={styles.headingTitle}>
-            {isRegistering ? 'Daftar Akun Baru' : 'Masuk ke Akun Anda'}
-          </Text>
-          <Text style={styles.subtitle}>
-            {isRegistering
-              ? 'Buat akun untuk menyimpan riwayat hasil tes Anda secara aman di cloud.'
-              : 'Masuk untuk melanjutkan dan mengakses riwayat hasil tes Anda.'}
-          </Text>
-        </View>
-
-        <View style={styles.formCard}>
-          {isRegistering && (
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>NAMA LENGKAP</Text>
-              <TextInput
-                style={styles.textInput}
-                placeholder="cth. Gilang Ramadhan"
-                placeholderTextColor={colors.textMuted}
-                value={fullName}
-                onChangeText={setFullName}
-                autoCapitalize="words"
-              />
+          <View style={[styles.form, wide && styles.wideForm]}>
+            <View>
+              <Text style={styles.heading}>{isRegistering ? 'Buat akun' : 'Selamat datang!'}</Text>
+              <Text style={[globalStyles.body, styles.subtitle]}>
+                {isRegistering ? 'Daftar untuk menyimpan hasil latihanmu.' : 'Masuk untuk melanjutkan latihanmu.'}
+              </Text>
             </View>
-          )}
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>EMAIL</Text>
-            <TextInput
-              style={styles.textInput}
-              placeholder="nama@email.com"
-              placeholderTextColor={colors.textMuted}
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
+            {isRegistering && (
+              <View>
+                <Text style={styles.label}>Nama lengkap</Text>
+                <View style={styles.field}>
+                  <Ionicons name="person-outline" size={19} color={colors.textMuted} />
+                  <TextInput accessibilityLabel="Nama lengkap" style={styles.input} placeholder="Nama lengkap"
+                    placeholderTextColor={colors.textMuted} value={fullName}
+                    onChangeText={setFullName} autoCapitalize="words" />
+                </View>
+              </View>
+            )}
+            <View>
+              <Text style={styles.label}>Email</Text>
+              <View style={styles.field}>
+                <Ionicons name="mail-outline" size={19} color={colors.textMuted} />
+                <TextInput accessibilityLabel="Email" style={styles.input} placeholder="nama@email.com"
+                  placeholderTextColor={colors.textMuted} value={email} onChangeText={setEmail}
+                  keyboardType="email-address" autoComplete="email" autoCapitalize="none" autoCorrect={false} />
+              </View>
+            </View>
+            <View>
+              <Text style={styles.label}>Kata sandi</Text>
+              <View style={styles.field}>
+                <Ionicons name="lock-closed-outline" size={19} color={colors.textMuted} />
+                <TextInput accessibilityLabel="Kata sandi" style={styles.input}
+                  placeholder={isRegistering ? 'Minimal 6 karakter' : 'Masukkan kata sandi'}
+                  placeholderTextColor={colors.textMuted} value={password} onChangeText={setPassword}
+                  secureTextEntry={!visible} autoComplete={isRegistering ? 'new-password' : 'current-password'}
+                  autoCapitalize="none" returnKeyType="go" onSubmitEditing={loading ? undefined : handleAuth} />
+                <Pressable accessibilityRole="button" style={styles.eye}
+                  accessibilityLabel={visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  onPress={() => setVisible(v => !v)}>
+                  <Ionicons name={visible ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.textSecondary} />
+                </Pressable>
+              </View>
+            </View>
+            <PrimaryButton title={loading ? 'Memproses…' : isRegistering ? 'Daftar' : 'Masuk'}
+              icon={loading ? undefined : 'arrow-forward'} onPress={handleAuth} disabled={loading} size="lg" />
+            <Pressable accessibilityRole="button" style={styles.switchButton}
+              onPress={() => { setVisible(false); setIsRegistering(!isRegistering); }} disabled={loading}>
+              <Text style={styles.switchText}>
+                {isRegistering ? 'Sudah punya akun? ' : 'Belum punya akun? '}
+                <Text style={styles.link}>{isRegistering ? 'Masuk' : 'Daftar sekarang'}</Text>
+              </Text>
+            </Pressable>
           </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>KATA SANDI</Text>
-            <TextInput
-              style={styles.textInput}
-              placeholder="Minimal 6 karakter"
-              placeholderTextColor={colors.textMuted}
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              autoCapitalize="none"
-            />
-          </View>
-
-          <PrimaryButton
-            title={isRegistering ? 'Daftar Sekarang' : 'Masuk'}
-            onPress={handleAuth}
-            disabled={loading}
-            size="lg"
-            style={styles.submitBtn}
-          />
-          {loading && (
-            <ActivityIndicator
-              size="small"
-              color={colors.primary}
-              style={styles.loadingIndicator}
-            />
-          )}
-
-          <Pressable
-            style={styles.switchModeBtn}
-            onPress={() => setIsRegistering(!isRegistering)}
-            disabled={loading}
-          >
-            <Text style={styles.switchModeText}>
-              {isRegistering ? 'Sudah punya akun? Masuk di sini' : 'Belum punya akun? Daftar di sini'}
-            </Text>
-          </Pressable>
-        </View>
-
-        <View style={styles.footerNote}>
-          <Ionicons name="shield-checkmark-outline" size={16} color={colors.textSecondary} />
-          <Text style={styles.footerNoteText}>
-            Kredensial Anda dienkripsi secara aman menggunakan Supabase Auth & expo-secure-store.
-          </Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -179,112 +163,29 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeContainer: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  scrollArea: {
-    padding: 18,
-    paddingTop: 40,
-    flexGrow: 1,
-    justifyContent: 'center',
-  },
-  headerArea: {
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  logoMark: {
-    width: 56,
-    height: 56,
-    borderRadius: 16,
-    backgroundColor: colors.primaryLight,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  logoMarkText: {
-    fontSize: 28,
-    fontWeight: '800',
-    color: colors.textOnPrimary,
-  },
-  brandTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.textSecondary,
-    marginBottom: 12,
-    letterSpacing: 0.3,
-  },
-  headingTitle: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: colors.textPrimary,
-    textAlign: 'center',
-    marginBottom: 6,
-  },
-  subtitle: {
-    fontSize: 13,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 18,
-    paddingHorizontal: 12,
-  },
-  formCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: colors.border,
-    gap: 14,
-  },
-  inputGroup: {
-    gap: 6,
-  },
-  inputLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: colors.textSecondary,
-    letterSpacing: 0.5,
-  },
-  textInput: {
-    backgroundColor: colors.surfaceAlt,
-    color: colors.textPrimary,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-    fontSize: 14,
-  },
-  submitBtn: {
-    marginTop: 4,
-  },
-  loadingIndicator: {
-    marginTop: -4,
-  },
-  switchModeBtn: {
-    paddingVertical: 8,
-    alignItems: 'center',
-  },
-  switchModeText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.primaryLight,
-  },
-  footerNote: {
-    flexDirection: 'row',
-    gap: 8,
-    alignItems: 'flex-start',
-    backgroundColor: colors.surfaceAlt,
-    padding: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginTop: 20,
-  },
-  footerNoteText: {
-    flex: 1,
-    fontSize: 11,
-    lineHeight: 16,
-    color: colors.textSecondary,
-  },
+  page: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 14 },
+  widePage: { padding: 36 },
+  panel: { width: '100%', maxWidth: 500, backgroundColor: colors.surface,
+    borderRadius: 26, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  widePanel: { flexDirection: 'row', maxWidth: 1024 },
+  cover: { backgroundColor: '#4234BA', padding: 20, gap: 8 },
+  wideCover: { width: '47%', padding: 40, gap: 16 },
+  art: { alignSelf: 'center' },
+  compactIntro: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  slogan: { color: 'white', fontWeight: '800', fontSize: 39, letterSpacing: -1.4 },
+  mobileSlogan: { color: 'white', fontWeight: '800', fontSize: 23, letterSpacing: -0.7, flexShrink: 1 },
+  mint: { color: '#9FF8DB' },
+  copy: { color: '#EEECFF', fontSize: 16, lineHeight: 24 },
+  form: { padding: 22, gap: 20, justifyContent: 'center' },
+  wideForm: { flex: 1, paddingHorizontal: '5%', paddingVertical: 40, gap: 24 },
+  heading: { color: colors.textPrimary, fontWeight: '800', fontSize: 27, letterSpacing: -0.9 },
+  subtitle: { marginTop: 6 },
+  label: { color: colors.textPrimary, fontSize: 14, fontWeight: '600', marginBottom: 8 },
+  field: { flexDirection: 'row', alignItems: 'center', paddingLeft: 14, borderRadius: 12,
+    borderColor: colors.borderStrong, borderWidth: 1, gap: 8 },
+  input: { flex: 1, minWidth: 0, minHeight: 50, paddingVertical: 12, fontSize: 15, color: colors.textPrimary },
+  eye: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  switchButton: { minHeight: 44, justifyContent: 'center' },
+  switchText: { textAlign: 'center', color: colors.textSecondary, lineHeight: 22 },
+  link: { color: colors.primary, fontWeight: '700' },
 });

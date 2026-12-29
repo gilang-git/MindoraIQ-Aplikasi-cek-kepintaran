@@ -12,8 +12,9 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { getCategories, getTotalQuestionCount } from '../../database/questionBank';
 import { CategoryItem } from '../../types/quiz';
-import { colors } from '../../styles';
+import { colors, globalStyles } from '../../styles';
 import { useQuiz } from '../../context/QuizContext';
+import CategoryGrid from '../../components/CategoryGrid';
 import PrimaryButton from '../../components/PrimaryButton';
 
 interface ConfirmationData {
@@ -119,21 +120,21 @@ export default function CategoryScreen() {
       <ScrollView
         style={styles.container}
         contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
+        showsVerticalScrollIndicator
       >
         <View style={styles.topInfo}>
-          <Text style={styles.pageTitle}>Pilih Bidang Uji</Text>
+          <Text style={styles.pageTitle}>Mau latihan apa hari ini?</Text>
           <Text style={styles.pageSubtitle}>
-            Tentukan topik tes yang ingin Anda kerjakan atau pilih tes komprehensif seluruh materi.
+            Pilih latihan campuran atau fokus pada satu kategori.
           </Text>
         </View>
 
-        <Pressable style={styles.allBox} onPress={handleOpenConfirmAll}>
+        <Pressable accessibilityRole="button" disabled={!totalQuestions} style={styles.allBox} onPress={handleOpenConfirmAll}>
           <View style={styles.allHeader}>
             <View style={styles.allTag}>
-              <Text style={styles.allTagText}>Latihan Lengkap</Text>
+              <Text style={styles.allTagText}>Latihan lengkap</Text>
             </View>
-            <Text style={styles.allBadge}>{totalQuestions} Butir Soal</Text>
+            <Text style={styles.allBadge}>{totalQuestions} soal</Text>
           </View>
 
           <Text style={styles.allTitle}>Semua Materi (Campuran)</Text>
@@ -149,42 +150,19 @@ export default function CategoryScreen() {
 
         <View style={styles.dividerBlock}>
           <View style={styles.line} />
-          <Text style={styles.dividerText}>ATAU PILIH SALAH SATU</Text>
+          <Text style={styles.dividerText}>PER KATEGORI</Text>
           <View style={styles.line} />
         </View>
 
         {isLoading ? (
           <View style={styles.loadingBox}>
             <ActivityIndicator size="small" color={colors.primaryLight} />
-            <Text style={styles.loadingText}>Memuat bank soal dari Supabase...</Text>
+            <Text style={styles.loadingText}>Memuat soal…</Text>
           </View>
+        ) : !categories.length ? (
+          <Text style={globalStyles.body}>Soal belum tersedia. Periksa koneksi internetmu.</Text>
         ) : (
-          <View style={styles.categoryStack}>
-            {categories.map((cat) => (
-              <Pressable
-                key={cat.id}
-                style={styles.card}
-                onPress={() => handleOpenConfirm(cat.id)}
-              >
-                <View style={styles.cardHeader}>
-                  <View style={styles.iconBox}>
-                    <Ionicons name={cat.icon as any} size={20} color={colors.primaryLight} />
-                  </View>
-                  <View style={styles.countTag}>
-                    <Text style={styles.countTagText}>{cat.questionCount} Soal</Text>
-                  </View>
-                </View>
-
-                <Text style={styles.title}>{cat.name}</Text>
-                <Text style={styles.desc}>{cat.description}</Text>
-
-                <View style={styles.cardAction}>
-                  <Text style={styles.actionText}>Buka Soal</Text>
-                  <Ionicons name="chevron-forward" size={16} color={colors.primaryLight} />
-                </View>
-              </Pressable>
-            ))}
-          </View>
+          <CategoryGrid items={categories} onSelect={handleOpenConfirm} detailed />
         )}
       </ScrollView>
 
@@ -195,7 +173,7 @@ export default function CategoryScreen() {
           animationType="fade"
           onRequestClose={handleCloseModal}
         >
-          <View style={styles.modalBackdrop}>
+          <ScrollView style={styles.overlay} contentContainerStyle={styles.modalBackdrop}>
             <View style={styles.modalCard}>
               <View style={styles.modalIconWrap}>
                 <Ionicons name="clipboard-outline" size={26} color={colors.primaryLight} />
@@ -219,7 +197,7 @@ export default function CategoryScreen() {
 
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Nama Peserta</Text>
-                  <Text style={styles.detailValue}>{userName || 'Gilang'}</Text>
+                  <Text style={styles.detailValue}>{userName}</Text>
                 </View>
 
                 <View style={[styles.detailRow, { borderBottomWidth: 0 }]}>
@@ -237,7 +215,7 @@ export default function CategoryScreen() {
 
               <View style={styles.modalActionCol}>
                 <PrimaryButton
-                  title="Mulai Pengerjaan Sekarang"
+                  title="Mulai latihan"
                   icon="play"
                   onPress={handleStartQuiz}
                   size="lg"
@@ -250,7 +228,7 @@ export default function CategoryScreen() {
                 />
               </View>
             </View>
-          </View>
+          </ScrollView>
         </Modal>
       )}
     </View>
@@ -266,18 +244,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  content: {
-    padding: 18,
-    paddingBottom: 40,
-  },
+  content: { ...globalStyles.page, maxWidth: 960 },
   topInfo: {
     marginBottom: 16,
   },
-  pageTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
+  pageTitle: globalStyles.heading,
   pageSubtitle: {
     fontSize: 13,
     color: colors.textSecondary,
@@ -285,14 +256,16 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   allBox: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
+    backgroundColor: colors.primarySoft,
+    borderRadius: 20,
     padding: 18,
     marginBottom: 16,
     borderWidth: 1.5,
     borderColor: colors.primaryBorder,
   },
   allHeader: {
+    flexWrap: 'wrap',
+    gap: 6,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -358,9 +331,6 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     letterSpacing: 0.5,
   },
-  categoryStack: {
-    gap: 12,
-  },
   loadingBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -368,86 +338,27 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: colors.borderStrong,
+    borderColor: colors.border,
     padding: 16,
   },
   loadingText: {
     fontSize: 13,
     color: colors.textSecondary,
   },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  iconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  countTag: {
-    backgroundColor: colors.surfaceAlt,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  countTagText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textSecondary,
-  },
-  title: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.textPrimary,
-    marginBottom: 4,
-  },
-  desc: {
-    fontSize: 13,
-    color: colors.textSecondary,
-    lineHeight: 18,
-    marginBottom: 12,
-  },
-  cardAction: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: 4,
-  },
-  actionText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.primaryLight,
-  },
+  overlay: { flex: 1, backgroundColor: 'rgba(20, 16, 60, 0.6)' },
   modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
   },
   modalCard: {
     width: '100%',
-    maxWidth: 380,
+    maxWidth: 460,
     backgroundColor: colors.surface,
     borderRadius: 18,
     borderWidth: 1.5,
-    borderColor: colors.borderStrong,
+    borderColor: colors.border,
     padding: 20,
     alignItems: 'center',
   },
@@ -486,6 +397,8 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   detailRow: {
+    flexWrap: 'wrap',
+    gap: 6,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -498,11 +411,13 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   detailValue: {
+    flexShrink: 1,
     fontSize: 13,
     fontWeight: '600',
     color: colors.textPrimary,
   },
   detailValueHighlight: {
+    flexShrink: 1,
     fontSize: 13,
     fontWeight: '700',
     color: colors.primaryLight,

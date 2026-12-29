@@ -52,6 +52,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   tag: {
+    flexShrink: 1,
     backgroundColor: colors.surfaceAlt,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -74,7 +75,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   track: {
-    height: 7,
+    height: 9,
     backgroundColor: colors.surfaceAlt,
     borderRadius: 4,
     overflow: 'hidden',
