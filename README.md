@@ -1,6 +1,10 @@
-# Welcome to your Expo app 👋
+# MindoraIQ
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplikasi latihan kognitif berbasis Expo, React Native, TypeScript, dan Supabase.
+
+[**Pembagian kerja UAP Syahid, Rakha, dan Gilang**](docs/Pembagian-Kerja-UAP.md) · Modul, pengujian silang, dan urutan presentasi.
+
+Untuk menjalankan aplikasi, buat file lokal `.env` berisi `EXPO_PUBLIC_SUPABASE_URL` dan `EXPO_PUBLIC_SUPABASE_ANON_KEY` dari proyek Supabase tim. Gunakan kunci publik dan simpan file ini di luar Git.
 
 ## Get started
 
